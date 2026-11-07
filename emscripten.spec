@@ -1,14 +1,15 @@
 %undefine _debugsource_packages
 
 Name:		emscripten
-Version:	6.0.12
+Version:	7.0.0
 Release:	1
 Source0:	https://github.com/emscripten-core/emscripten/archive/%{version}/%{name}-%{version}.tar.gz
-# Vendored npm production modules (acorn, html-minifier-terser, closure compiler).
-# Built offline from package-lock.json. Closure uses the bundled Java compiler
-# when --closure is requested (optional; needs a JRE).
+# Vendored npm production modules (acorn, acorn-import-phases, terser,
+# html-minifier-terser, closure compiler). Built offline from package-lock.json.
+# Closure uses the bundled Java compiler when --closure is requested
+# (optional; needs a JRE).
 Source1:	emscripten-%{version}-node_modules.tar.gz
-Patch0:		emscripten-6.0.12-clang23-prio-ctor-dtor.patch
+Patch0:		emscripten-7.0.0-clang23-prio-ctor-dtor.patch
 Summary:	Compiler that compiles C and C++ to WebAssembly
 URL:		https://emscripten.org/
 License:	MIT AND NCSA
@@ -58,6 +59,7 @@ tar -xf %{SOURCE1} -C %{buildroot}%{_prefix}/lib/emscripten
 rm -rf %{buildroot}%{_prefix}/lib/emscripten/node_modules/google-closure-compiler-linux \
 	%{buildroot}%{_prefix}/lib/emscripten/node_modules/google-closure-compiler-linux-arm64 \
 	%{buildroot}%{_prefix}/lib/emscripten/node_modules/google-closure-compiler-osx \
+	%{buildroot}%{_prefix}/lib/emscripten/node_modules/google-closure-compiler-macos \
 	%{buildroot}%{_prefix}/lib/emscripten/node_modules/google-closure-compiler-windows
 
 cat >%{buildroot}%{_prefix}/lib/emscripten/.emscripten <<EOF
