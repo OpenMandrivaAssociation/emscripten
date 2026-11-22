@@ -1,15 +1,21 @@
 %undefine _debugsource_packages
 
 Name:		emscripten
-Version:	7.0.0
+Version:	7.0.1
 Release:	1
 Source0:	https://github.com/emscripten-core/emscripten/archive/%{version}/%{name}-%{version}.tar.gz
-# Vendored npm production modules (acorn, acorn-import-phases, terser,
-# html-minifier-terser, closure compiler). Built offline from package-lock.json.
-# Closure uses the bundled Java compiler when --closure is requested
-# (optional; needs a JRE).
+# Production npm modules (closure compiler, html-minifier-terser and what
+# they pull in). Built offline with `npm ci --omit=dev`. The optional
+# native Closure compilers are not included; cli.js uses the Java jar.
 Source1:	emscripten-%{version}-node_modules.tar.gz
-Patch0:		emscripten-7.0.0-clang23-prio-ctor-dtor.patch
+# Link-time JS tools, bundled by `npm run build` (rolldown). The git tag
+# does not contain dist/. Vendored so the build does not run rolldown or
+# need network. Output is JavaScript, not a native binary.
+Source2:	emscripten-%{version}-dist.tar.gz
+# Clang 23 rejects -Wprio-ctor-dtor, and compiler-rt is built with -Werror.
+Patch0:		emscripten-7.0.1-clang23-prio-ctor-dtor.patch
+# Clang 23 has no __builtin_wasm_memory_copy / __builtin_wasm_memory_fill.
+Patch1:		emscripten-7.0.1-clang23-wasm-memory.patch
 Summary:	Compiler that compiles C and C++ to WebAssembly
 URL:		https://emscripten.org/
 License:	MIT AND NCSA
@@ -36,11 +42,14 @@ This package uses the system LLVM, Binaryen, and Node.js. The first compile
 populates ~/.cache/emscripten with libc and compiler-rt.
 
 %prep
-%autosetup -p1
+%autosetup -p1 -a2
 # Official tags still ship the in-tree -git suffix
 sed -i -e 's/^%{version}-git$/%{version}/' emscripten-version.txt
-# install.py always tries npm (no network during the build)
+# install.py always tries npm, then refuses to install until bootstrap.py
+# has stamped a rolldown build. dist/ is already in the tree (Source2) and
+# ABF has no network.
 sed -i -e '/^  npm_install(target)/s/.*/  pass/' tools/install.py
+sed -i -e '/^  bootstrap.check()/s/.*/  pass/' tools/install.py
 # Avoid a hardcoded /usr/local python
 sed -i -e 's,/usr/local/bin/python,%{_bindir}/python,g' \
 	third_party/ply/doc/makedoc.py third_party/ply/example/yply/yply.py

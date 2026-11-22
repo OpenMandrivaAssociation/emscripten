@@ -1,0 +1,53 @@
+Clang 23 has no __builtin_wasm_memory_copy or __builtin_wasm_memory_fill
+(those landed for LLVM 24). Emscripten builds libc with -Werror, so the
+unknown builtins fail the first-use cache build. Keep the fast path when
+the builtin exists.
+
+--- a/system/lib/libc/emscripten_memcpy.c
++++ b/system/lib/libc/emscripten_memcpy.c
+@@ -22,9 +22,16 @@
+ 
+ static void *__memcpy(void *restrict dest, const void *restrict src, size_t n) {
+   // memory.copy traps on OOB zero-length copies, but memcpy must not.
++#if __has_builtin(__builtin_wasm_memory_copy)
+   if (n) {
+     __builtin_wasm_memory_copy(0, 0, dest, src, n);
+   }
++#else
++  // Clang 23 has no __builtin_wasm_memory_copy (added for LLVM 24).
++  unsigned char *d = (unsigned char *)dest;
++  const unsigned char *s = (const unsigned char *)src;
++  while (n--) *d++ = *s++;
++#endif
+   return dest;
+ }
+ 
+--- a/system/lib/libc/emscripten_memmove.c
++++ b/system/lib/libc/emscripten_memmove.c
+@@ -10,7 +10,7 @@
+ #include "libc.h"
+ 
+ // Use the simple/naive version of memmove when building with asan
+-#if __has_feature(address_sanitizer)
++#if __has_feature(address_sanitizer) || !__has_builtin(__builtin_wasm_memory_copy)
+ 
+ static void *__memmove(void *dest, const void *src, size_t n) {
+   unsigned char *d = (unsigned char *)dest;
+--- a/system/lib/libc/emscripten_memset.c
++++ b/system/lib/libc/emscripten_memset.c
+@@ -26,9 +26,16 @@
+ 
+ static void *__memset(void *dest, int c, size_t n) {
+   // memory.fill traps on OOB zero-length sets, but memset must not.
++#if __has_builtin(__builtin_wasm_memory_fill)
+   if (n) {
+     __builtin_wasm_memory_fill(0, dest, c, n);
+   }
++#else
++  // Clang 23 has no __builtin_wasm_memory_fill (added for LLVM 24).
++  unsigned char *d = (unsigned char *)dest;
++  unsigned char b = (unsigned char)c;
++  while (n--) *d++ = b;
++#endif
+   return dest;
+ }
