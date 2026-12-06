@@ -1,7 +1,7 @@
 %undefine _debugsource_packages
 
 Name:		emscripten
-Version:	7.0.1
+Version:	7.0.2
 Release:	1
 Source0:	https://github.com/emscripten-core/emscripten/archive/%{version}/%{name}-%{version}.tar.gz
 # Production npm modules (closure compiler, html-minifier-terser and what
@@ -13,9 +13,9 @@ Source1:	emscripten-%{version}-node_modules.tar.gz
 # need network. Output is JavaScript, not a native binary.
 Source2:	emscripten-%{version}-dist.tar.gz
 # Clang 23 rejects -Wprio-ctor-dtor, and compiler-rt is built with -Werror.
-Patch0:		emscripten-7.0.1-clang23-prio-ctor-dtor.patch
+Patch0:		emscripten-7.0.2-clang23-prio-ctor-dtor.patch
 # Clang 23 has no __builtin_wasm_memory_copy / __builtin_wasm_memory_fill.
-Patch1:		emscripten-7.0.1-clang23-wasm-memory.patch
+Patch1:		emscripten-7.0.2-clang23-wasm-memory.patch
 Summary:	Compiler that compiles C and C++ to WebAssembly
 URL:		https://emscripten.org/
 License:	MIT AND NCSA
@@ -83,7 +83,7 @@ EOF
 # PATH-friendly wrappers around the Python entry points
 mkdir -p %{buildroot}%{_bindir}
 for i in em++ em-config emar embuilder emcc emcmake emconfigure emmake \
-		emranlib emrun emscons emsize emstrip emscan-deps; do
+		emranlib emrun emsize emstrip emscan-deps; do
 	cat >%{buildroot}%{_bindir}/$i <<EOF
 #!/bin/sh
 exec python -E %{_prefix}/lib/emscripten/$i.py "\$@"

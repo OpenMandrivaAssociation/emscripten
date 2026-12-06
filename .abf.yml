@@ -1,4 +1,4 @@
 sources:
-  emscripten-7.0.1.tar.gz: d6b977e8305106cec4395842f166d70ecbb4edfe
-  emscripten-7.0.1-node_modules.tar.gz: 2a024b9ab98dc5f618e2acf0e6cb3994727b5540
-  emscripten-7.0.1-dist.tar.gz: f8548699afbe10dd650e853012016848be4810fa
+  emscripten-7.0.2.tar.gz: 5259c85fe968cc8088e1cb640e8fcd255309399c
+  emscripten-7.0.2-dist.tar.gz: 6c0ec11306cb1c749c490da358ef88b8a18ec614
+  emscripten-7.0.2-node_modules.tar.gz: 84189e28f6d0ce9138896ddc481b0d51fdbeaef5
