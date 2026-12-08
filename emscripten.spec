@@ -1,7 +1,7 @@
 %undefine _debugsource_packages
 
 Name:		emscripten
-Version:	7.0.2
+Version:	7.0.4
 Release:	1
 Source0:	https://github.com/emscripten-core/emscripten/archive/%{version}/%{name}-%{version}.tar.gz
 # Production npm modules (closure compiler, html-minifier-terser and what
@@ -13,9 +13,9 @@ Source1:	emscripten-%{version}-node_modules.tar.gz
 # need network. Output is JavaScript, not a native binary.
 Source2:	emscripten-%{version}-dist.tar.gz
 # Clang 23 rejects -Wprio-ctor-dtor, and compiler-rt is built with -Werror.
-Patch0:		emscripten-7.0.2-clang23-prio-ctor-dtor.patch
+Patch0:		emscripten-7.0.4-clang23-prio-ctor-dtor.patch
 # Clang 23 has no __builtin_wasm_memory_copy / __builtin_wasm_memory_fill.
-Patch1:		emscripten-7.0.2-clang23-wasm-memory.patch
+Patch1:		emscripten-7.0.4-clang23-wasm-memory.patch
 Summary:	Compiler that compiles C and C++ to WebAssembly
 URL:		https://emscripten.org/
 License:	MIT AND NCSA
@@ -26,7 +26,7 @@ BuildRequires:	python
 
 Requires:	python
 Requires:	nodejs
-Requires:	binaryen
+Requires:	binaryen >= 134
 Requires:	clang
 Requires:	llvm
 Requires:	lld
@@ -43,8 +43,8 @@ populates ~/.cache/emscripten with libc and compiler-rt.
 
 %prep
 %autosetup -p1 -a2
-# Official tags still ship the in-tree -git suffix
-sed -i -e 's/^%{version}-git$/%{version}/' emscripten-version.txt
+# The 7.0.4 tag still contains 7.0.2-git.
+echo %{version} > emscripten-version.txt
 # install.py always tries npm, then refuses to install until bootstrap.py
 # has stamped a rolldown build. dist/ is already in the tree (Source2) and
 # ABF has no network.
