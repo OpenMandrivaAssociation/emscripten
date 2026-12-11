@@ -1,7 +1,7 @@
 %undefine _debugsource_packages
 
 Name:		emscripten
-Version:	7.0.4
+Version:	7.0.5
 Release:	1
 Source0:	https://github.com/emscripten-core/emscripten/archive/%{version}/%{name}-%{version}.tar.gz
 # Production npm modules (closure compiler, html-minifier-terser and what
@@ -43,7 +43,7 @@ populates ~/.cache/emscripten with libc and compiler-rt.
 
 %prep
 %autosetup -p1 -a2
-# The 7.0.4 tag still contains 7.0.2-git.
+# The 7.0.5 tag still contains 7.0.5-git.
 echo %{version} > emscripten-version.txt
 # install.py always tries npm, then refuses to install until bootstrap.py
 # has stamped a rolldown build. dist/ is already in the tree (Source2) and
